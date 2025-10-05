@@ -1,0 +1,14 @@
+<!-- src/views/dashboardUser.ejs -->
+
+<section class="card-panel">
+  <h5>Bienvenido (User)</h5>
+  <p>Solo usuarios autenticados.</p>
+</section>
+<script>
+  (async () => {
+    const t = sessionStorage.getItem('token');
+    if (!t) return location.href = '/signIn';
+    const me = await fetch('/api/users/me', { headers: { Authorization: 'Bearer ' + t }});
+    if (me.status !== 200) return location.href = '/signIn';
+  })();
+</script>

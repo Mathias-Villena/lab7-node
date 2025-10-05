@@ -1,0 +1,15 @@
+// src/routes/users.routes.js
+import express from 'express';
+import UserController from '../controllers/UserController.js';
+import authenticate from '../middlewares/authenticate.js';
+import authorize from '../middlewares/authorize.js';
+
+const router = express.Router();
+
+// Solo admin
+router.get('/', authenticate, authorize(['admin']), UserController.getAll);
+
+// Cualquier usuario autenticado
+router.get('/me', authenticate, UserController.getMe);
+
+export default router;

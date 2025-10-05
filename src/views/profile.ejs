@@ -1,0 +1,22 @@
+<!-- src/views/profile.ejs -->
+
+<section class="card-panel">
+  <h5>Mi perfil</h5>
+  <div id="me"></div>
+</section>
+<script>
+  window.addEventListener('DOMContentLoaded', async () => {
+    const token = sessionStorage.getItem('token');
+    if (!token) return location.href = '/signIn';
+    const res = await fetch('/api/users/me', { headers: { Authorization: 'Bearer ' + token } });
+    if (res.status !== 200) return location.href = '/signIn';
+    const me = await res.json();
+    document.getElementById('me').innerHTML = `
+      <ul class="collection">
+        <li class="collection-item"><b>Email:</b> ${me.email}</li>
+        <li class="collection-item"><b>Nombre:</b> ${me.name ?? ''} ${me.lastName ?? ''}</li>
+        <li class="collection-item"><b>Teléfono:</b> ${me.phoneNumber ?? '-'}</li>
+        <li class="collection-item"><b>Roles:</b> ${(me.roles||[]).join(', ')}</li>
+      </ul>`;
+  });
+</script>

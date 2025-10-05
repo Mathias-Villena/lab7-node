@@ -1,0 +1,38 @@
+<!-- src/views/dashboardAdmin.ejs -->
+<section class="card-panel">
+  <h5>Panel de Administración</h5>
+  <table class="striped">
+    <thead>
+      <tr><th>Email</th><th>Nombre</th><th>Roles</th></tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+  <p id="msg" class="red-text"></p>
+</section>
+
+<script>
+  (async () => {
+    const t = sessionStorage.getItem('token');
+    if (!t) return location.href = '/signIn';
+
+    // Verificar rol
+    const meRes = await fetch('/api/users/me', { headers: { Authorization: 'Bearer ' + t }});
+    if (!meRes.ok) return location.href = '/signIn';
+    const me = await meRes.json();
+    const roles = me.roles || [];
+    if (!roles.includes('admin')) return location.href = '/403';
+
+    // Cargar usuarios
+    const res = await fetch('/api/users', { headers: { Authorization: 'Bearer ' + t }});
+    if (res.status === 403) return location.href = '/403';
+    const users = await res.json();
+
+    document.getElementById('tbody').innerHTML = users.map(u => `
+      <tr>
+        <td>${u.email}</td>
+        <td>${(u.name||'') + ' ' + (u.lastName||'')}</td>
+        <td>${(u.roles||[]).map(r => r.name || r).join(', ')}</td>
+      </tr>
+    `).join('');
+  })();
+</script>
